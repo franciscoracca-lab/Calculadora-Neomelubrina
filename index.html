@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de dosificación | Neo-Melubrina (Jarabe)</title>
+  <style>
+    :root{
+      --brand-900:#0a2a13; --brand-700:#115022; --brand-500:#2b8a3e; --lime:#b9ff5a;
+      --ink:#0b1220; --muted:#5a6b7a; --line:rgba(11,18,32,.12);
+      --danger:#c92a2a; --warning:#f08c00; --ok:#087f5b;
+      --shadow:0 18px 55px rgba(0,0,0,.22);
+      --radius:18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:#0b1220;
+      background:
+        radial-gradient(1100px 520px at 85% 25%, rgba(185,255,90,.25), transparent 60%),
+        radial-gradient(900px 420px at 20% 15%, rgba(59,179,74,.25), transparent 55%),
+        linear-gradient(180deg, var(--brand-900), #06140b 60%, #040d08);
+      min-height:100vh;
+      padding: 28px 16px 40px;
+    }
+
+    .wrap{ max-width: 820px; margin: 0 auto; }
+
+    .card{
+      border-radius: calc(var(--radius) + 10px);
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(800px 280px at 78% 40%, rgba(185,255,90,.30), transparent 60%),
+        linear-gradient(135deg, rgba(17,80,34,.92), rgba(10,42,19,.96));
+      padding: 16px;
+    }
+
+    .title{
+      color: rgba(255,255,255,.94);
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin: 0 0 14px;
+      color: rgba(255,255,255,.78);
+      font-size: 13.5px;
+      line-height: 1.35;
+      max-width: 70ch;
+    }
+
+    .panel{
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.96);
+      border: 1px solid rgba(11,18,32,.10);
+      box-shadow: 0 18px 55px rgba(0,0,0,.18);
+      padding: 16px;
+    }
+
+    .grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width: 740px){ .grid{ grid-template-columns:1fr; } }
+
+    label{ display:block; font-size:12.5px; color:var(--muted); margin:0 0 6px; }
+    .row{ display:flex; align-items:center; gap:10px; }
+
+    input[type="number"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--ink);
+      outline:none;
+      box-shadow:inset 0 1px 0 rgba(0,0,0,.03);
+    }
+    input[type="number"]:focus{
+      border-color:rgba(43,138,62,.55);
+      box-shadow:0 0 0 4px rgba(59,179,74,.18);
+    }
+
+    input[type="range"]{ width:100%; margin-top:10px; accent-color:var(--brand-500); }
+
+    .pill{
+      font-size:12px; padding:7px 10px; border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(11,18,32,.03);
+      color:#2a3a48;
+      white-space:nowrap;
+    }
+
+    .actions{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    button{ cursor:pointer; border:0; border-radius:14px; padding:12px 14px; font-weight:800; letter-spacing:.2px; }
+    .btn-primary{
+      color:#06200f;
+      background:linear-gradient(180deg,var(--lime),rgba(185,255,90,.75));
+      box-shadow:0 10px 20px rgba(185,255,90,.18);
+    }
+    .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--ink); }
+
+    .alert{
+      margin-top:14px; padding:12px 12px; border-radius:14px;
+      border:1px solid var(--line); background:rgba(11,18,32,.03);
+      font-size:13px;
+    }
+    .alert.danger{ border-color:rgba(201,42,42,.35); color:var(--danger); background:rgba(201,42,42,.06); }
+    .alert.warning{ border-color:rgba(240,140,0,.35); color:#d97706; background:rgba(240,140,0,.06); }
+    .alert.ok{ border-color:rgba(8,127,91,.28); color:var(--ok); background:rgba(8,127,91,.06); }
+
+    .results{ margin-top:14px; display:none; animation: fadeIn 0.3s ease; }
+    .results h2{ font-size:15px; margin:0 0 10px; color:#13202c; display:flex; justify-content:space-between; align-items:center; }
+    
+    .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width: 740px){ .kpis{ grid-template-columns:1fr; } }
+
+    .kpi{
+      padding:12px; border-radius:16px; border:1px solid var(--line);
+      background:#fff; box-shadow:0 10px 25px rgba(0,0,0,.06);
+    }
+    .kpi .t{ font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; text-transform: uppercase; letter-spacing: 0.5px;}
+    .kpi .v{ font-size:16px; font-weight:900; color:#102131; }
+    .small{ margin-top:8px; font-size:12px; color:var(--muted); line-height:1.35; }
+    
+    /* Estilos nueva sección clínica */
+    .clinical-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8f9fa;
+      border: 1px dashed var(--muted);
+    }
+    .clinical-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .clinical-val { font-family: monospace; font-weight: 700; color: var(--brand-700); }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 class="title">Calculadora de dosificación — Neo-Melubrina (Jarabe)</h1>
+      <p class="sub">
+        Calculadora pediátrica (Metamizol Sódico 50mg/mL). Ingrese datos del paciente. 
+        Se prioriza la edad como factor de seguridad si hay discrepancia.
+      </p>
+
+      <div class="panel">
+        <div class="grid">
+          <div>
+            <label>Edad (meses) — mín 3 / máx 168</label>
+            <div class="row">
+              <!-- step="1" para sugerir enteros -->
+              <input id="ageMonths" type="number" min="3" max="168" step="1" value="12" />
+              <span id="ageHuman" class="pill">1 año</span>
+            </div>
+            <input id="ageRange" type="range" min="3" max="168" step="1" value="12" />
+          </div>
+
+          <div>
+            <label>Peso (kg) — mín 5 / máx 53</label>
+            <div class="row">
+              <input id="weightKg" type="number" min="5" max="53" step="0.1" value="10" />
+              <span class="pill"><span id="weightHuman">10.0</span> kg</span>
+            </div>
+            <input id="weightRange" type="range" min="5" max="53" step="0.1" value="10" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnCalc">Calcular dosis</button>
+          <button class="btn-ghost" id="btnReset" type="button">Reiniciar</button>
+        </div>
+
+        <div id="msg" class="alert" style="display:none;"></div>
+
+        <div id="results" class="results">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <h2>Resultado (Tabla Estándar)</h2>
+            <span style="font-size:11px; color:var(--muted);">50 mg/mL</span>
+          </div>
+          
+          <div class="kpis">
+            <div class="kpi">
+              <div class="t">Dosis por toma</div>
+              <div class="v" id="doseSingle" style="color:var(--brand-700);"></div>
+              <div class="small" id="doseSingleMeasures"></div>
+            </div>
+            <div class="kpi">
+              <div class="t">Dosis diaria máx</div>
+              <div class="v" id="doseDailyMax"></div>
+              <div class="small" id="doseDailyNotes"></div>
+            </div>
+          </div>
+
+          <!-- Nueva sección clínica -->
+          <div class="clinical-box">
+            <div class="t" style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:8px;">CÁLCULO CLÍNICO EXACTO (Base Peso)</div>
+            <div class="clinical-row">
+              <span>Mín (10 mg/kg):</span>
+              <span class="clinical-val" id="clinMin"></span>
+            </div>
+            <div class="clinical-row">
+              <span>Máx (15 mg/kg):</span>
+              <span class="clinical-val" id="clinMax"></span>
+            </div>
+            <div class="small" style="font-size:11px; margin-top:4px;">
+              *Referencia clínica habitual. Usar con criterio médico.
+            </div>
+          </div>
+
+          <!-- Alerta de seguridad -->
+          <div class="alert warning">
+            <strong>Importante:</strong> Si la fiebre persiste por más de 3 días o hay dolor severo, suspenda y consulte al médico.
+          </div>
+
+          <div class="small" style="margin-top:10px; opacity:0.7;">
+            Esta herramienta es auxiliar. No sustituye la prescripción del profesional de salud.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // Configuración
+    // =========================
+    const RULES = {
+      mgPerMl: 50,    
+      measureMl: 5,   
+      ageMin: 3,      
+      ageMax: 168,    
+      wtMin: 5,       
+      wtMax: 53,      
+      // Tabla simplificada del prospecto
+      table: [
+        { minKg: 5,  maxKg: 8,  minAge: 3,   maxAge: 11,  singleMinMl: 1.25, singleMaxMl: 2.5,  dailyMaxMl: 5,   maxTimesPerDay: 4 },
+        { minKg: 9,  maxKg: 15, minAge: 12,  maxAge: 47,  singleMinMl: 2.5,  singleMaxMl: 3.75, dailyMaxMl: 7.5, maxTimesPerDay: 4 },
+        { minKg: 16, maxKg: 23, minAge: 48,  maxAge: 83,  singleMinMl: 5,    singleMaxMl: 7.5,  dailyMaxMl: 10,  maxTimesPerDay: 4 },
+        { minKg: 24, maxKg: 30, minAge: 84,  maxAge: 119, singleMinMl: 7.5,  singleMaxMl: 10,   dailyMaxMl: 15,  maxTimesPerDay: 4 },
+        { minKg: 31, maxKg: 45, minAge: 120, maxAge: 155, singleMinMl: 10,   singleMaxMl: 15,   dailyMaxMl: 17.5, maxTimesPerDay: 4 },
+        { minKg: 46, maxKg: 53, minAge: 156, maxAge: 168, singleMinMl: 15,   singleMaxMl: 17.5, dailyMaxMl: 20,  maxTimesPerDay: 4 },
+      ]
+    };
+
+    // =========================
+    // Utilidades
+    // =========================
+    const $ = (id) => document.getElementById(id);
+    function clamp(n, min, max){ return Math.min(max, Math.max(min, n)); }
+    function round1(n){ return Math.round(n * 10) / 10; }
+    function toMg(ml){ return Math.round(ml * RULES.mgPerMl); }
+
+    function monthsToHuman(m) {
+      if (m < 12) return `${m} mes${m === 1 ? "" : "es"}`;
+      const years = Math.floor(m / 12);
+      const rem = m % 12;
+      if (rem === 0) return `${years} año${years === 1 ? "" : "s"}`;
+      return `${years} año${years === 1 ? "" : "s"} y ${rem} mes${rem === 1 ? "" : "es"}`;
+    }
+
+    // =========================
+    // Lógica de Selección (Tabla)
+    // =========================
+    function pickRule(ageMonths, weightKg) {
+      const exact = RULES.table.find(r => 
+        weightKg >= r.minKg && weightKg <= r.maxKg && 
+        ageMonths >= r.minAge && ageMonths <= r.maxAge
+      );
+      if (exact) return { rule: exact, mode: "exact" };
+
+      // Fallback 1: Buscar por EDAD (Prioridad seguridad)
+      const byAge = RULES.table.filter(r => 
+        ageMonths >= r.minAge && ageMonths <= r.maxAge
+      );
+
+      if (byAge.length > 0) {
+        // Si hay varios rangos de edad (raro en esta tabla), buscar el peso más cercano
+        const best = byAge.sort((a,b) => {
+           const distA = Math.abs(weightKg - clamp(weightKg, a.minKg, a.maxKg));
+           const distB = Math.abs(weightKg - clamp(weightKg, b.minKg, b.maxKg));
+           return distA - distB;
+        })[0];
+        return { rule: best, mode: "age_fallback" };
+      }
+
+      // Fallback 2: Buscar por PESO (Último recurso)
+      const byWeight = RULES.table.filter(r => 
+        weightKg >= r.minKg && weightKg <= r.maxKg
+      );
+
+      if (byWeight.length > 0) {
+        const best = byWeight.sort((a,b) => {
+           const distA = Math.abs(ageMonths - clamp(ageMonths, a.minAge, a.maxAge));
+           const distB = Math.abs(ageMonths - clamp(ageMonths, b.minAge, b.maxAge));
+           return distA - distB;
+        })[0];
+        return { rule: best, mode: "weight_fallback" };
+      }
+
+      return { rule: null, mode: "none" };
+    }
+
+    // =========================
+    // Lógica Clínica Exacta (Mg/Kg)
+    // =========================
+    function calculateClinical(weightKg) {
+      // Dosis habitual pediátrica metamizol: 10 a 15 mg/kg por toma
+      const minMg = weightKg * 10;
+      const maxMg = weightKg * 15;
+      
+      const minMl = minMg / RULES.mgPerMl;
+      const maxMl = maxMg / RULES.mgPerMl;
+
+      return {
+        minMl: minMl.toFixed(2),
+        maxMl: maxMl.toFixed(2),
+        minMg: Math.round(minMg),
+        maxMg: Math.round(maxMg)
+      };
+    }
+
+    // =========================
+    // UI Logic
+    // =========================
+    function showMessage(text, type) {
+      const el = $("msg");
+      el.style.display = "block";
+      el.className = `alert ${type || ""}`;
+      el.textContent = text;
+    }
+    function hideMessage(){ $("msg").style.display = "none"; }
+    function hideResults(){ $("results").style.display = "none"; }
+
+    function showResults(rule, weightKg){
+      // 1. Datos Tabla
+      const singleMinMg = toMg(rule.singleMinMl);
+      const singleMaxMg = toMg(rule.singleMaxMl);
+      const measuresMin = round1(rule.singleMinMl / RULES.measureMl);
+      const measuresMax = round1(rule.singleMaxMl / RULES.measureMl);
+      const dailyMg = toMg(rule.dailyMaxMl);
+
+      $("doseSingle").textContent = 
+        `${rule.singleMinMl} – ${rule.singleMaxMl} mL`;
+      
+      $("doseSingleMeasures").textContent = 
+        `${singleMinMg}–${singleMaxMg} mg aprox. (${measuresMin}–${measuresMax} medidas de 5mL)`;
+
+      $("doseDailyMax").textContent = 
+        `${rule.dailyMaxMl} mL/día`;
+        
+      $("doseDailyNotes").textContent = 
+        `Máx ${dailyMg} mg/día. Repartir hasta en ${rule.maxTimesPerDay} tomas.`;
+
+      // 2. Datos Clínicos (Nuevo)
+      const clinical = calculateClinical(weightKg);
+      $("clinMin").textContent = `${clinical.minMl} mL (${clinical.minMg} mg)`;
+      $("clinMax").textContent = `${clinical.maxMl} mL (${clinical.maxMg} mg)`;
+
+      $("results").style.display = "block";
+    }
+
+    // Sincronización Inputs
+    function syncAgeUI(val){
+      // Forzamos entero
+      let v = Math.floor(Number(val));
+      v = clamp(v, RULES.ageMin, RULES.ageMax);
+      $("ageMonths").value = v;
+      $("ageRange").value = v;
+      $("ageHuman").textContent = monthsToHuman(v);
+    }
+
+    function syncWeightUI(val){
+      const v = clamp(Number(val), RULES.wtMin, RULES.wtMax);
+      $("weightKg").value = v;
+      $("weightRange").value = v;
+      $("weightHuman").textContent = round1(v).toFixed(1);
+    }
+
+    $("ageMonths").addEventListener("change", (e) => syncAgeUI(e.target.value));
+    $("ageRange").addEventListener("input", (e) => syncAgeUI(e.target.value));
+    $("weightKg").addEventListener("input", (e) => syncWeightUI(e.target.value));
+    $("weightRange").addEventListener("input", (e) => syncWeightUI(e.target.value));
+
+    // Init
+    syncAgeUI(12);
+    syncWeightUI(10);
+
+    $("btnCalc").addEventListener("click", () => {
+      hideMessage();
+      hideResults();
+
+      // Validación estricta: Age debe ser entero
+      let ageMonths = Number($("ageMonths").value);
+      ageMonths = Math.floor(ageMonths); // Truncar decimales si el usuario los escribe a mano
+
+      const weightKg = Number($("weightKg").value);
+
+      if (!Number.isFinite(ageMonths) || ageMonths < RULES.ageMin || ageMonths > RULES.ageMax) {
+        return showMessage(`Edad fuera de rango (${RULES.ageMin}–${RULES.ageMax} meses).`, "danger");
+      }
+      if (!Number.isFinite(weightKg) || weightKg < RULES.wtMin || weightKg > RULES.wtMax) {
+        return showMessage(`Peso fuera de rango (${RULES.wtMin}–${RULES.wtMax} kg).`, "danger");
+      }
+
+      const picked = pickRule(ageMonths, weightKg);
+      
+      if (!picked.rule) {
+        return showMessage("No se encontró regla en tabla.", "danger");
+      }
+
+      if (picked.mode === "exact") {
+        showMessage("Cálculo estándar (coincidencia exacta tabla).", "ok");
+      } else if (picked.mode === "age_fallback") {
+        showMessage("Aviso: El peso no corresponde a la edad típica. Se calculó basado en la EDAD por seguridad.", "warning");
+      } else {
+        showMessage("Aviso: Se usó el peso para aproximar la dosis.", "warning");
+      }
+
+      showResults(picked.rule, weightKg);
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      syncAgeUI(12);
+      syncWeightUI(10);
+      hideMessage();
+      hideResults();
+    });
+  </script>
+</body>
+</html>
